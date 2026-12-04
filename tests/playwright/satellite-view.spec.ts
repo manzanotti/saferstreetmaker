@@ -87,7 +87,7 @@ test.describe('Satellite view toggle', () => {
         await expect(page.locator('#map img.leaflet-tile[src*="World_Imagery"]')).toHaveCount(0);
     });
 
-    test('uses native satellite and label tiles at zoom 20', async ({ page }) => {
+    test('enlarges zoom-19 satellite imagery and labels at zoom 20', async ({ page }) => {
         const button = page.locator('#satellite-view-button');
         const tiles = page.locator('#map .leaflet-tile-pane img.leaflet-tile');
         const imagery = page.locator(
@@ -110,11 +110,25 @@ test.describe('Satellite view toggle', () => {
         await button.click();
         await expect(page.locator('#map')).toHaveClass(/(?:^|\s)zoom-20(?:\s|$)/);
         await expect(imagery.first()).toHaveAttribute('src', satelliteImageryTilePattern);
-        await expect(imagery.first()).toHaveAttribute('src', /\/MapServer\/tile\/20\//);
+        await expect(imagery.first()).toHaveAttribute('src', /\/MapServer\/tile\/19\//);
         await expect(imagery.first()).toHaveJSProperty('naturalWidth', 1);
         await expect(labels.first()).toHaveAttribute('src', satelliteLabelsTilePattern);
-        await expect(labels.first()).toHaveAttribute('src', /\/MapServer\/tile\/20\//);
+        await expect(labels.first()).toHaveAttribute('src', /\/MapServer\/tile\/19\//);
         await expect(labels.first()).toHaveJSProperty('naturalWidth', 1);
+        await expect
+            .poll(async () => Math.round((await imagery.first().boundingBox())?.width ?? 0))
+            .toBe(512);
+        await expect
+            .poll(async () => Math.round((await labels.first().boundingBox())?.width ?? 0))
+            .toBe(512);
+
+        await setMapZoom(page, 19);
+        await expect(imagery.first()).toHaveAttribute('src', /\/MapServer\/tile\/19\//);
+        await expect(labels.first()).toHaveAttribute('src', /\/MapServer\/tile\/19\//);
+        await expect
+            .poll(async () => Math.round((await imagery.first().boundingBox())?.width ?? 0))
+            .toBe(256);
+        await setMapZoom(page, 20);
 
         await button.click();
         await expect(page.locator('#map')).toHaveClass(/(?:^|\s)zoom-20(?:\s|$)/);
