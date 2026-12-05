@@ -20,7 +20,8 @@ defineProps<{
         </p>
         <h3 class="font-semibold mb-2">Map tools</h3>
         <p class="mb-4">
-            Focus the map before using these shortcuts, rather than a toolbar button or input.
+            Focus the map or a map tools button to use these shortcuts, but avoid inputs and other
+            controls.
         </p>
         <ul class="list-disc pl-5 mb-6 space-y-2">
             <li><strong>P</strong>: toggle Presentation mode on or off, with panels closed.</li>
